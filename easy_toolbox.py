@@ -27,7 +27,7 @@ else:
 
 # If COMPOSE_FILE is set, let docker compose pick the files from it instead of
 # forcing docker-compose-dev.yml. This lets developers layer local overrides,
-# e.g. COMPOSE_FILE=docker-compose-dev.yml:my-override.yml (use ';' on Windows).
+# e.g. COMPOSE_FILE=docker-compose-dev.yml:my-override.yml.
 if os.environ.get("COMPOSE_FILE"):
     BASE_DOCKER_COMMAND = f"{command_prefix} docker compose"
 else:
