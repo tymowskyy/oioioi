@@ -245,7 +245,7 @@ def generate_add_to_contest_metadata(request):
     "add to contest" functionality in problemset.
     """
 
-    administered = [contest for contest in administered_contests(request) if not contest.is_archived]
+    administered = [contest for contest in administered_contests(request) if not contest.is_read_only]
     # If user doesn't own any unarchived contest we won't show the option.
     if administered:
         show_add_button = True
@@ -257,7 +257,7 @@ def generate_add_to_contest_metadata(request):
     administered_recent_contests = None
     if rcontests:
         administered_recent_contests = [
-            contest for contest in rcontests if request.user.has_perm("contests.contest_admin", contest) and not contest.is_archived
+            contest for contest in rcontests if request.user.has_perm("contests.contest_admin", contest) and not contest.is_read_only
         ]
     return show_add_button, administered_recent_contests
 

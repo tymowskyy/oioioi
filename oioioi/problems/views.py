@@ -138,7 +138,7 @@ def download_package_traceback_view(request, package_id):
 
 
 def add_or_update_problem(request, contest, template):
-    if contest and contest.is_archived:
+    if contest and contest.is_read_only:
         raise PermissionDenied
 
     if "problem" in request.GET:
@@ -573,7 +573,7 @@ def problemset_add_to_contest_view(request, site_key):
     problem_name = get_object_or_404(ProblemSite, url_key=site_key).problem.short_name
     administered = administered_contests(request)
     administered = sorted(administered, key=lambda x: x.creation_date, reverse=True)
-    administered = [contest for contest in administered if not contest.is_archived]
+    administered = [contest for contest in administered if not contest.is_read_only]
     problemset_tabs = generate_problemset_tabs(request)
     problemset_tabs.append(
         {
@@ -642,7 +642,7 @@ def get_report_row_begin_HTML_view(request, submission_id):
 @transaction.non_atomic_requests
 def problemset_add_or_update_problem_view(request):
     if not can_add_to_problemset(request):
-        if request.contest and not request.contest.is_archived:
+        if request.contest and not request.contest.is_read_only:
             url = reverse("add_or_update_problem") + "?" + urllib.parse.urlencode(request.GET.dict())
             return safe_redirect(request, url)
         raise PermissionDenied

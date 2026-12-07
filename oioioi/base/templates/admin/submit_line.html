@@ -9,6 +9,8 @@
     <div class="ms-auto">
     {% if show_archive %}<a class="btn btn-warning" href="{% url 'confirm_archive_contest' %}">{% translate "Archive" %}</a>{% endif %}
     {% if show_unarchive %}<a class="btn btn-warning" href="{% url 'unarchive_contest' %}">{% translate "Unarchive" %}</a>{% endif %}
+    {% if show_lock %}<a class="btn btn-danger" href="{% url 'confirm_lock_contest' %}">{% translate "Lock" %}</a>{% endif %}
+    {% if show_unlock %}<button type="submit" class="btn btn-danger" formaction="{% url 'unlock_contest' %}" formmethod="post" formnovalidate>{% translate "Unlock" %}</button>{% endif %}
     {% if show_save_as_new %}<input class="btn btn-secondary" type="submit" value="{% translate 'Save as new' %}" name="_saveasnew">{% endif %}
     {% if show_save_and_add_another %}<input class="btn btn-secondary" type="submit" value="{% translate 'Save and add another' %}" name="_addanother">{% endif %}
     {% if show_save_and_continue %}<input class="btn btn-secondary" type="submit" value="{% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}" name="_continue">{% endif %}
@@ -25,6 +27,8 @@
         {% endif %}
         {% if show_archive %}<a class="nav-item m-1 btn btn-warning" href="{% url 'confirm_archive_contest' %}">{% translate "Archive" %}</a>{% endif %}
         {% if show_unarchive %}<a class="nav-item m-1 btn btn-warning" href="{% url 'unarchive_contest' %}">{% translate "Unarchive" %}</a>{% endif %}
+        {% if show_lock %}<a class="nav-item m-1 btn btn-danger" href="{% url 'confirm_lock_contest' %}">{% translate "Lock" %}</a>{% endif %}
+        {% if show_unlock %}<button type="submit" class="nav-item m-1 btn btn-danger" formaction="{% url 'unlock_contest' %}" formmethod="post" formnovalidate>{% translate "Unlock" %}</button>{% endif %}
         {% if show_save_as_new %}<input class="nav-item m-1 btn btn-secondary" type="submit" value="{% translate 'Save as new' %}" name="_saveasnew">{% endif %}
         {% if show_save_and_add_another %}<input class="nav-item m-1 btn btn-secondary" type="submit" value="{% translate 'Save and add another' %}" name="_addanother">{% endif %}
         {% if show_save_and_continue %}<input class="nav-item m-1 btn btn-secondary" type="submit" value="{% if can_change %}{% translate 'Save and continue editing' %}{% else %}{% translate 'Save and view' %}{% endif %}" name="_continue">{% endif %}

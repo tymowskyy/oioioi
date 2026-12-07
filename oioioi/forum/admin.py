@@ -55,7 +55,7 @@ class ForumAdmin(admin.ModelAdmin):
     categories.short_description = _("Categories")
 
     def add_category(self, obj):
-        if obj.contest.is_archived:
+        if obj.contest.is_read_only:
             return _("Unarchive the contest to add category.")
 
         return make_html_link(

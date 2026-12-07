@@ -59,6 +59,9 @@
                             {% if contest.is_archived %}
                                 <span class="badge text-bg-warning">{% trans "Archived" %}</span>
                             {% endif %}
+                            {% if contest.is_locked %}
+                                <span class="badge text-bg-danger">{% trans "Locked" %}</span>
+                            {% endif %}
                         </td>
                     </tr>
                 {% endfor %}

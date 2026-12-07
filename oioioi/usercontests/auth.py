@@ -6,8 +6,16 @@ from oioioi.base.utils.query_helpers import Q_always_false
 from oioioi.contests.models import Contest
 from oioioi.usercontests.models import UserContest
 
+OBSERVER_PERM = "contests.contest_observer"
+BASICADMIN_PERM = "contests.contest_basicadmin"
+
 
 class UserContestAuthBackend:
+    """Grants usercontest owners ``contest_basicadmin``, or ``contest_observer`` when
+    ``ARCHIVE_USERCONTESTS`` is set or the contest is locked.
+    ``has_perm`` and ``filter_for_perm`` must stay in step.
+    """
+
     description = _("User contest ownership")
     supports_authentication = False
 
@@ -27,21 +35,20 @@ class UserContestAuthBackend:
         if not user.is_authenticated or not user.is_active:
             return Q_always_false()
         if obj_class is Contest:
-            if (not settings.ARCHIVE_USERCONTESTS and perm == "contests.contest_basicadmin") or (
-                settings.ARCHIVE_USERCONTESTS and perm == "contests.contest_observer"
-            ):
-                return Q(id__in=self.get_owned_usercontest_ids(user))
-                # The above query avoids somewhat costly joins in favour of subqueries,
-                # as opposed to the one below. The subquery will be eliminated by django
-                # anyway for users who don't own usercontests.
-                # return Q(usercontest__user=user)
+            # Q(id__in=...) avoids somewhat costly joins in favour of subqueries, as opposed
+            # to Q(usercontest__user=user). The subquery will be eliminated by django
+            # anyway for users who don't own usercontests.
+            if settings.ARCHIVE_USERCONTESTS:
+                if perm == OBSERVER_PERM:
+                    return Q(id__in=self.get_owned_usercontest_ids(user))
+            elif perm == BASICADMIN_PERM:
+                return Q(id__in=self.get_owned_usercontest_ids(user), is_locked=False)
+            elif perm == OBSERVER_PERM:
+                return Q(id__in=self.get_owned_usercontest_ids(user), is_locked=True)
         return Q_always_false()
 
     def has_perm(self, user_obj, perm, obj=None):
         if not user_obj.is_authenticated or not user_obj.is_active or not isinstance(obj, Contest):
             return False
-        if (not settings.ARCHIVE_USERCONTESTS and perm == "contests.contest_basicadmin") or (
-            settings.ARCHIVE_USERCONTESTS and perm == "contests.contest_observer"
-        ):
-            return obj.id in self.get_owned_usercontest_ids(user_obj)
-        return False
+        granted_perm = OBSERVER_PERM if settings.ARCHIVE_USERCONTESTS or obj.is_locked else BASICADMIN_PERM
+        return perm == granted_perm and obj.id in self.get_owned_usercontest_ids(user_obj)

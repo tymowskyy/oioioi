@@ -603,7 +603,7 @@ def get_submission_message(request):
 @make_request_condition
 @request_cached
 def is_contest_archived(request):
-    return hasattr(request, "contest") and (request.contest is not None) and request.contest.is_archived
+    return hasattr(request, "contest") and (request.contest is not None) and request.contest.is_read_only
 
 
 def get_inline_for_contest(inline, contest):
@@ -611,7 +611,7 @@ def get_inline_for_contest(inline, contest):
     with all fields in readonly for archived contests.
     For unarchived contests returns the inline itself.
     """
-    if not contest or not contest.is_archived:
+    if not contest or not contest.is_read_only:
         return inline
 
     class ArchivedInlineWrapper(inline):

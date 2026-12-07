@@ -8,5 +8,8 @@
     <p class="django-http-error-message">
         {% trans "Sorry, but you're not allowed to see anything here." %}
     </p>
+    {% if contest.is_locked %}
+        <p>{% trans "This contest is locked by a superuser." %}</p>
+    {% endif %}
 </div>
 {% endblock %}

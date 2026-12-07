@@ -22,7 +22,7 @@ from django.views.decorators.http import require_POST
 
 from oioioi.base.main_page import register_main_page_view
 from oioioi.base.menu import menu_registry
-from oioioi.base.permissions import enforce_condition, not_anonymous
+from oioioi.base.permissions import enforce_condition, is_superuser, not_anonymous
 from oioioi.base.utils import jsonify
 from oioioi.base.utils.redirect import safe_redirect
 from oioioi.base.utils.user_selection import get_user_hints_view
@@ -1285,6 +1285,25 @@ def confirm_archive_contest(request):
 def unarchive_contest(request):
     contest = request.contest
     contest.is_archived = False
+    contest.save()
+    return redirect("default_contest_view", contest_id=contest.id)
+
+
+@enforce_condition(contest_exists & is_superuser)
+def confirm_lock_contest(request):
+    if request.method == "POST":
+        contest = request.contest
+        contest.is_locked = True
+        contest.save()
+        return redirect("default_contest_view", contest_id=contest.id)
+    return TemplateResponse(request, "contests/confirm_lock_contest.html")
+
+
+@require_POST
+@enforce_condition(contest_exists & is_superuser)
+def unlock_contest(request):
+    contest = request.contest
+    contest.is_locked = False
     contest.save()
     return redirect("default_contest_view", contest_id=contest.id)
 

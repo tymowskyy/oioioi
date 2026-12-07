@@ -81,6 +81,7 @@ class Contest(models.Model):
     enable_editor = models.BooleanField(verbose_name=_("enable editor"), default=False)
     show_contest_rules = models.BooleanField(verbose_name=_("show contest rules"), default=True)
     is_archived = models.BooleanField(verbose_name=_("is archived"), default=False)
+    is_locked = models.BooleanField(verbose_name=_("is locked"), default=False)
     school_year = models.CharField(max_length=10, verbose_name=_("school year"), default="")
 
     # Part of szkopul backporting.
@@ -96,6 +97,11 @@ class Contest(models.Model):
         if not self.controller_name:
             return None
         return import_string(self.controller_name)(self)
+
+    @property
+    def is_read_only(self):
+        """A contest is read-only when it is archived or locked by a superuser."""
+        return self.is_archived or self.is_locked
 
     class Meta:
         verbose_name = _("contest")

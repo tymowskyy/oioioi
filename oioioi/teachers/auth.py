@@ -8,8 +8,16 @@ from oioioi.base.utils.query_helpers import (
 from oioioi.contests.models import Contest
 from oioioi.teachers.models import ContestTeacher, Teacher
 
+TEACHER_ADMIN_PERMS = ("contests.contest_admin", "contests.contest_basicadmin")
+
 
 class TeacherAuthBackend:
+    """Grants contest admin and basicadmin to the contest's teachers.
+
+    On a locked contest teachers get ``contest_observer`` instead. ``has_perm`` and
+    ``filter_for_perm`` must stay in step.
+    """
+
     description = _("Teachers permissions")
     supports_authentication = False
 
@@ -38,8 +46,11 @@ class TeacherAuthBackend:
             return Q_always_true()
         if perm == "teachers.teacher":
             raise ValueError("teachers.teacher is not a per-object permission")
-        if (perm == "contests.contest_admin" or perm == "contests.contest_basicadmin") and obj_class is Contest:
-            return Q(id__in=self._get_teachers_perm_cache(user))
+        if obj_class is Contest:
+            if perm in TEACHER_ADMIN_PERMS:
+                return Q(id__in=self._get_teachers_perm_cache(user), is_locked=False)
+            if perm == "contests.contest_observer":
+                return Q(id__in=self._get_teachers_perm_cache(user), is_locked=True)
         return Q_always_false()
 
     def has_perm(self, user_obj, perm, obj=None):
@@ -47,5 +58,8 @@ class TeacherAuthBackend:
             return False
         if perm == "teachers.teacher":
             return self._is_teacher(user_obj)
-        if (perm == "contests.contest_admin" or perm == "contests.contest_basicadmin") and isinstance(obj, Contest):
-            return obj.id in self._get_teachers_perm_cache(user_obj)
+        if isinstance(obj, Contest):
+            if perm in TEACHER_ADMIN_PERMS:
+                return not obj.is_locked and obj.id in self._get_teachers_perm_cache(user_obj)
+            if perm == "contests.contest_observer":
+                return obj.is_locked and obj.id in self._get_teachers_perm_cache(user_obj)

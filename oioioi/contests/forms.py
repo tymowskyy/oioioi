@@ -141,7 +141,7 @@ class ProblemInstanceForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         instance = kwargs.get("instance")
         super().__init__(*args, **kwargs)
-        if instance and not instance.contest.is_archived:
+        if instance and not instance.contest.is_read_only:
             self.fields["round"].queryset = instance.contest.round_set
             self.fields["round"].required = True
 

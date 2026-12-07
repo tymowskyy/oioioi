@@ -156,6 +156,8 @@ c_patterns = [
     re_path(r"^admin/", admin.contest_site.urls),
     path("archive/confirm", views.confirm_archive_contest, name="confirm_archive_contest"),
     path("unarchive/", views.unarchive_contest, name="unarchive_contest"),
+    path("lock/confirm", views.confirm_lock_contest, name="confirm_lock_contest"),
+    path("unlock/", views.unlock_contest, name="unlock_contest"),
     path(
         "assign_problems_to_a_round/",
         views.assign_problems_to_a_round_view,
